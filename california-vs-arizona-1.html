@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surrogacy Financial Planning: CA vs. AZ</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Chosen Palette: Warm Neutrals with Sage Green (Financial Growth) and Terracotta (Urgency/Action) accents -->
+    <!-- Application Structure Plan: The application uses a comparative dashboard structure controlled by a global state toggle (California vs. Arizona). This allows the user to immediately see the macro and micro-economic impacts of their location choice without navigating multiple pages. The flow starts with the immediate biological/financial problem (The $100k requirement & $30k upfront solution), moves to the specific medical costs, then to the 5-year macro-economic reality (taxes, childcare), and concludes with the ultimate goal: Capital Recovery for Homeownership. This narrative structure perfectly mirrors the decision-making process required by the source report. -->
+    <!-- Visualization & Content Choices: 
+         1. Upfront Capital (Doughnut Chart): Goal: Inform on Jeff's debt structure. Viz: Doughnut. Justification: Clearly shows the proportion of total debt satisfied by the immediate $30k liquidation vs. the remaining balance. Library: Chart.js.
+         2. Surrogacy Costs (Stacked Bar): Goal: Compare gross vs net costs. Viz: Horizontal Stacked Bar. Justification: Illustrates the "SB-729 Illusion" by showing savings offset by other costs (travel in AZ). Library: Chart.js.
+         3. Annual Cashflow (Grouped Bar): Goal: Compare. Viz: Bar chart showing Income vs major expenses. Justification: Visually proves how AZ's lack of childcare and low taxes beats CA's higher gross income. Library: Chart.js.
+         4. Homeownership Gap (Progress/Bar): Goal: Inform/Compare. Viz: Bar chart comparing recovered capital to required down payment. Justification: Highlights the massive disparity in housing affordability between the two states. Library: Chart.js. 
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <style>
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 350px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+                max-height: 400px;
+            }
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800 font-sans antialiased">
+
+    <nav class="bg-white border-b border-stone-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center">
+                    <span class="text-xl font-bold text-stone-900 tracking-tight">Surrogacy<span class="text-emerald-700">Arbitrage</span></span>
+                </div>
+                <div class="flex bg-stone-100 p-1 rounded-lg border border-stone-200">
+                    <button id="btn-ca" class="px-4 py-1.5 text-sm font-medium rounded-md shadow-sm bg-white text-stone-900 border border-stone-200 transition-all focus:outline-none">California</button>
+                    <button id="btn-az" class="px-4 py-1.5 text-sm font-medium rounded-md text-stone-500 hover:text-stone-700 transition-all focus:outline-none">Arizona</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+        <header class="text-center max-w-3xl mx-auto space-y-4">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-stone-900">Capital Management & Geographical Strategy</h1>
+            <p class="text-lg text-stone-600">Addressing the October 2026 biological deadline requires an immediate $100,000 capital deployment. This dashboard analyzes the 60-month macroeconomic impact of recovering that capital under two distinct geographical strategies, integrating the new $30k upfront asset liquidation plan.</p>
+        </header>
+
+        <section class="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 md:p-8">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-stone-900 border-b-2 border-emerald-600 inline-block pb-1">Phase 1: The Upfront Capital Event</h2>
+                <p class="mt-3 text-stone-600">To secure the surrogate and initiate IVF immediately, Megan must deploy $100,000 from her real estate fund. To prevent total depletion and bypass commercial lending, Jeff is executing an immediate $30,000 capitalization (selling the Tesla & VW Beetle) to reduce his internal debt obligation.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+                <div>
+                    <div class="space-y-4 fade-in" id="debt-text-container">
+                        <div class="bg-stone-50 p-4 rounded-lg border border-stone-100">
+                            <p class="text-sm text-stone-500 uppercase tracking-wide font-semibold">Combined Gross Income</p>
+                            <p class="text-2xl font-bold text-stone-900" id="val-income">$300,000</p>
+                        </div>
+                        <div class="bg-stone-50 p-4 rounded-lg border border-stone-100 flex justify-between items-center">
+                            <div>
+                                <p class="text-sm text-stone-500 uppercase tracking-wide font-semibold">Jeff's Income Proportion</p>
+                                <p class="text-2xl font-bold text-stone-900" id="val-proportion">57%</p>
+                            </div>
+                            <div class="text-right">
+                                <p class="text-sm text-stone-500 uppercase tracking-wide font-semibold">Initial Obligation</p>
+                                <p class="text-2xl font-bold text-orange-600" id="val-obligation">$57,000</p>
+                            </div>
+                        </div>
+                        <div class="bg-emerald-50 p-4 rounded-lg border border-emerald-100">
+                            <p class="text-sm text-emerald-800 font-medium">Immediate Asset Liquidation</p>
+                            <div class="flex justify-between items-baseline mt-1">
+                                <p class="text-3xl font-extrabold text-emerald-700">-$30,000</p>
+                                <p class="text-sm text-emerald-600 font-medium text-right">Tesla, VW, & Cash<br>Restored instantly to Megan</p>
+                            </div>
+                        </div>
+                        <div class="bg-stone-900 p-4 rounded-lg">
+                            <p class="text-sm text-stone-400 uppercase tracking-wide font-semibold">Revised Monthly Payment (60 Mo)</p>
+                            <p class="text-3xl font-bold text-white" id="val-monthly">$450 <span class="text-lg text-stone-400 font-normal">/ month</span></p>
+                        </div>
+                    </div>
+                </div>
+                <div>
+                    <div class="chart-container">
+                        <canvas id="debtChart"></canvas>
+                    </div>
+                    <p class="text-center text-sm text-stone-500 mt-4" id="debt-chart-caption">Jeff's internal debt reduction based on California income ratios.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 md:p-8">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-stone-900 border-b-2 border-emerald-600 inline-block pb-1">Phase 2: Medical Ecosystem & Total Costs</h2>
+                <p class="mt-3 text-stone-600">The total cost of the surrogacy journey shifts based on the state of medical treatment. California mandates IVF coverage (SB-729), while Arizona law forces the medical procedures out-of-state to Nevada.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+                <div class="order-2 lg:order-1">
+                    <div class="chart-container">
+                        <canvas id="surrogacyCostChart"></canvas>
+                    </div>
+                </div>
+                <div class="order-1 lg:order-2 space-y-4 fade-in" id="medical-text-container">
+                    <div class="border-l-4 border-orange-500 pl-4">
+                        <h3 class="text-lg font-bold text-stone-900" id="med-title">California: The SB-729 Benefit</h3>
+                        <p class="text-stone-600 mt-1" id="med-desc">As of Jan 1, 2026, California requires large-group plans to cover clinical IVF costs. This subsidizes approximately $25,000 for egg retrieval, anesthesia, and embryo creation. PGT-A testing and surrogate compensation remain out-of-pocket.</p>
+                    </div>
+                    <div class="grid grid-cols-2 gap-4 mt-4">
+                        <div class="bg-stone-50 p-4 rounded-lg">
+                            <p class="text-xs text-stone-500 uppercase font-semibold">Total Gross Cost</p>
+                            <p class="text-xl font-bold text-stone-900">$185,000</p>
+                        </div>
+                        <div class="bg-stone-50 p-4 rounded-lg">
+                            <p class="text-xs text-stone-500 uppercase font-semibold" id="med-mod-label">SB-729 Savings</p>
+                            <p class="text-xl font-bold text-emerald-600" id="med-mod-val">-$25,000</p>
+                        </div>
+                    </div>
+                    <div class="bg-stone-100 p-4 rounded-lg mt-2 text-center">
+                        <p class="text-sm text-stone-600 uppercase font-semibold">Net Out-Of-Pocket</p>
+                        <p class="text-3xl font-black text-stone-900" id="med-net">$160,000</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 md:p-8">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-stone-900 border-b-2 border-emerald-600 inline-block pb-1">Phase 3: The 60-Month Macroeconomic Reality</h2>
+                <p class="mt-3 text-stone-600">While medical costs are critical, the true constraint on wealth recovery is the ongoing macroeconomic environment. This compares annual household cashflow after accounting for state taxes, premium housing, and commercial childcare.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-8">
+                <div class="lg:col-span-2 space-y-4 fade-in" id="macro-text-container">
+                    <p class="text-stone-700 font-medium text-lg mb-4" id="macro-insight">The "SB-729 Illusion": California's $25,000 medical savings are entirely erased by just one year of mandatory commercial infant care ($27,000/year).</p>
+                    
+                    <ul class="space-y-3">
+                        <li class="flex justify-between items-center py-2 border-b border-stone-100">
+                            <span class="text-stone-600">Effective Tax Load</span>
+                            <span class="font-bold text-stone-900" id="macro-tax">High (~9.3% CA)</span>
+                        </li>
+                        <li class="flex justify-between items-center py-2 border-b border-stone-100">
+                            <span class="text-stone-600">Annual Childcare</span>
+                            <span class="font-bold text-orange-600" id="macro-childcare">$27,000 (Commercial)</span>
+                        </li>
+                        <li class="flex justify-between items-center py-2 border-b border-stone-100">
+                            <span class="text-stone-600">Annual Housing</span>
+                            <span class="font-bold text-stone-900" id="macro-housing">$60,000</span>
+                        </li>
+                    </ul>
+
+                    <div class="mt-6 bg-emerald-50 p-5 rounded-xl border border-emerald-100">
+                        <p class="text-sm text-emerald-800 font-semibold uppercase tracking-wider mb-1">Discretionary Cashflow</p>
+                        <p class="text-4xl font-black text-emerald-700" id="macro-discretionary">~$103,000 <span class="text-base font-medium">/ yr</span></p>
+                        <p class="text-xs text-emerald-600 mt-2">Available for living, investing, and the remaining surrogacy balance.</p>
+                    </div>
+                </div>
+                <div class="lg:col-span-3">
+                    <div class="chart-container">
+                        <canvas id="cashflowChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-stone-900 rounded-2xl shadow-lg p-6 md:p-8 text-white">
+            <div class="mb-8 text-center max-w-2xl mx-auto">
+                <h2 class="text-2xl font-bold border-b-2 border-emerald-500 inline-block pb-1">Phase 4: Homeownership & Capital Recovery</h2>
+                <p class="mt-3 text-stone-300">The ultimate goal of the 60-month plan is restoring Megan's capital to secure a family home. Here is where the household stands at the end of Year 5.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <div class="chart-container">
+                    <canvas id="homeChart"></canvas>
+                </div>
+                <div class="space-y-6 fade-in" id="home-text-container">
+                    <div>
+                        <p class="text-sm text-stone-400 uppercase font-semibold">Target Real Estate Market</p>
+                        <p class="text-2xl font-bold" id="home-market">South Orange County, CA</p>
+                        <p class="text-stone-400 mt-1" id="home-price">Median Price: $1.2M | Required Down: $240k</p>
+                    </div>
+                    
+                    <div class="bg-stone-800 p-5 rounded-xl border border-stone-700 relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-2 h-full bg-emerald-500"></div>
+                        <p class="text-sm text-stone-400 uppercase font-semibold">Megan's Recovered Capital (Year 5)</p>
+                        <div class="flex items-end gap-2 mt-1">
+                            <p class="text-4xl font-black" id="home-recovered">$57,000</p>
+                        </div>
+                        <p class="text-sm text-stone-400 mt-2">Includes the $30k upfront injection + 60 months of internal payments.</p>
+                    </div>
+
+                    <div id="home-verdict-container" class="border-l-4 border-orange-500 pl-4 py-1">
+                        <p class="font-bold text-orange-400 text-lg">Severe Capital Gap</p>
+                        <p class="text-stone-300 text-sm mt-1">Megan is short $183,000 for the down payment. The household must aggressively save from the $103k annual discretionary cashflow to close this gap.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const appData = {
+            CA: {
+                income: "$300,000", proportion: "57%", obligation: 57000, monthly: "$450",
+                medTitle: "California: The SB-729 Benefit",
+                medDesc: "As of Jan 1, 2026, California requires large-group plans to cover clinical IVF costs. This subsidizes approximately $25,000 for egg retrieval, anesthesia, and embryo creation. PGT-A testing and surrogate compensation remain out-of-pocket.",
+                medModLabel: "SB-729 Savings", medModVal: "-$25,000", medNet: "$160,000",
+                medChartData: [185000, -25000, 160000],
+                macroInsight: "The \"SB-729 Illusion\": California's $25,000 medical savings are entirely erased by just one year of mandatory commercial infant care ($27,000/year).",
+                macroTax: "High (~9.3% CA + Fed)", macroChildcare: "$27,000 (Commercial)", macroHousing: "$60,000", macroDiscretionary: "~$103,000",
+                cashflowData: [190000, 60000, 27000, 103000], // Net Income, Housing, Childcare, Discretionary
+                homeMarket: "South Orange County, CA", homePrice: "Median Price: $1.2M | Required Down: $240k",
+                homeRecovered: "$57,000", homeRecoveredNum: 57000, homeReqNum: 240000,
+                homeVerdictTitle: "Severe Capital Gap", homeVerdictColor: "text-orange-400", homeVerdictBorder: "border-orange-500",
+                homeVerdictDesc: "Megan is short $183,000 for the down payment. The household must aggressively save from the $103k annual discretionary cashflow to close this gap."
+            },
+            AZ: {
+                income: "$270,000", proportion: "63%", obligation: 63000, monthly: "$550",
+                medTitle: "Arizona/Nevada: Out-of-State Travel",
+                medDesc: "Arizona bans compensated surrogacy. The medical procedures must occur in Nevada. The household forfeits CA SB-729 protections and incurs travel friction.",
+                medModLabel: "Travel Friction (NV)", medModVal: "+$8,000", medNet: "$193,000",
+                medChartData: [185000, 8000, 193000],
+                macroInsight: "The Geographic Arbitrage: Forfeiting $30k in gross income is mathematically optimal. The 2.5% flat tax and elimination of commercial childcare via family support generates massive liquidity.",
+                macroTax: "Low (~2.5% AZ + Fed)", macroChildcare: "$0 (Family Support)", macroHousing: "$40,000", macroDiscretionary: "~$148,000",
+                cashflowData: [188000, 40000, 0, 148000], // Net Income, Housing, Childcare, Discretionary
+                homeMarket: "Gilbert/Mesa Corridor, AZ", homePrice: "Premium Price: $575k | Required Down: $115k",
+                homeRecovered: "$63,000", homeRecoveredNum: 63000, homeReqNum: 115000,
+                homeVerdictTitle: "Accelerated Path", homeVerdictColor: "text-emerald-400", homeVerdictBorder: "border-emerald-500",
+                homeVerdictDesc: "Megan's recovered capital covers more than half of the required down payment immediately. Combined with $45k extra annual cashflow, homeownership is achievable years sooner."
+            }
+        };
+
+        let currentState = 'CA';
+        let charts = {};
+
+        Chart.defaults.font.family = 'Inter, ui-sans-serif, system-ui, sans-serif';
+        Chart.defaults.color = '#57534e'; // stone-600
+
+        function initCharts() {
+            const ctxDebt = document.getElementById('debtChart').getContext('2d');
+            charts.debt = new Chart(ctxDebt, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Upfront Liquidation ($30k)', 'Remaining Debt Obligation'],
+                    datasets: [{
+                        data: [30000, appData[currentState].obligation - 30000],
+                        backgroundColor: ['#059669', '#d6d3d1'], // emerald-600, stone-300
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '70%',
+                    plugins: {
+                        legend: { position: 'bottom' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': $' + context.raw.toLocaleString();
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            const ctxSurrogacy = document.getElementById('surrogacyCostChart').getContext('2d');
+            charts.surrogacy = new Chart(ctxSurrogacy, {
+                type: 'bar',
+                data: {
+                    labels: ['Base Cost', 'Modifications (SB-729 / Travel)', 'Net Total'],
+                    datasets: [{
+                        label: 'Cost Impact',
+                        data: appData[currentState].medChartData,
+                        backgroundColor: ['#a8a29e', '#ea580c', '#1c1917'], // stone-400, orange-600, stone-900
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    indexAxis: 'y',
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { beginAtZero: true, grid: { display: false } },
+                        y: { grid: { display: false } }
+                    }
+                }
+            });
+
+            const ctxCashflow = document.getElementById('cashflowChart').getContext('2d');
+            charts.cashflow = new Chart(ctxCashflow, {
+                type: 'bar',
+                data: {
+                    labels: ['Est. Net Income', 'Housing Expense', 'Childcare Expense', 'Discretionary Cashflow'],
+                    datasets: [{
+                        label: 'Annual Cashflow ($)',
+                        data: appData[currentState].cashflowData,
+                        backgroundColor: ['#292524', '#78716c', '#ea580c', '#059669'], // stone-800, stone-500, orange-600, emerald-600
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#f5f5f4' } },
+                        x: { grid: { display: false }, ticks: { maxRotation: 45, minRotation: 0 } }
+                    }
+                }
+            });
+
+            const ctxHome = document.getElementById('homeChart').getContext('2d');
+            charts.home = new Chart(ctxHome, {
+                type: 'bar',
+                data: {
+                    labels: ['Recovered Capital (Yr 5)', 'Required Down Payment'],
+                    datasets: [{
+                        data: [appData[currentState].homeRecoveredNum, appData[currentState].homeReqNum],
+                        backgroundColor: ['#10b981', '#44403c'], // emerald-500, stone-700
+                        borderRadius: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: '#57534e' }, ticks: { color: '#a8a29e' } },
+                        x: { grid: { display: false }, ticks: { color: '#a8a29e' } }
+                    }
+                }
+            });
+        }
+
+        function triggerAnimation(containerIds) {
+            containerIds.forEach(id => {
+                const el = document.getElementById(id);
+                el.classList.remove('fade-in');
+                void el.offsetWidth; // trigger reflow
+                el.classList.add('fade-in');
+            });
+        }
+
+        function updateDashboard(location) {
+            currentState = location;
+            const data = appData[location];
+
+            // Update Toggles
+            const btnCa = document.getElementById('btn-ca');
+            const btnAz = document.getElementById('btn-az');
+            
+            if (location === 'CA') {
+                btnCa.className = "px-4 py-1.5 text-sm font-medium rounded-md shadow-sm bg-white text-stone-900 border border-stone-200 transition-all focus:outline-none";
+                btnAz.className = "px-4 py-1.5 text-sm font-medium rounded-md text-stone-500 hover:text-stone-700 transition-all focus:outline-none";
+            } else {
+                btnAz.className = "px-4 py-1.5 text-sm font-medium rounded-md shadow-sm bg-white text-stone-900 border border-stone-200 transition-all focus:outline-none";
+                btnCa.className = "px-4 py-1.5 text-sm font-medium rounded-md text-stone-500 hover:text-stone-700 transition-all focus:outline-none";
+            }
+
+            triggerAnimation(['debt-text-container', 'medical-text-container', 'macro-text-container', 'home-text-container']);
+
+            // Phase 1 Updates
+            document.getElementById('val-income').innerText = data.income;
+            document.getElementById('val-proportion').innerText = data.proportion;
+            document.getElementById('val-obligation').innerText = "$" + data.obligation.toLocaleString();
+            document.getElementById('val-monthly').innerHTML = `${data.monthly} <span class="text-lg text-stone-400 font-normal">/ month</span>`;
+            document.getElementById('debt-chart-caption').innerText = `Jeff's internal debt reduction based on ${location === 'CA' ? 'California' : 'Arizona'} income ratios.`;
+            
+            charts.debt.data.datasets[0].data = [30000, data.obligation - 30000];
+            charts.debt.update();
+
+            // Phase 2 Updates
+            document.getElementById('med-title').innerText = data.medTitle;
+            document.getElementById('med-desc').innerText = data.medDesc;
+            document.getElementById('med-mod-label').innerText = data.medModLabel;
+            
+            const modValEl = document.getElementById('med-mod-val');
+            modValEl.innerText = data.medModVal;
+            modValEl.className = `text-xl font-bold ${location === 'CA' ? 'text-emerald-600' : 'text-orange-600'}`;
+            
+            document.getElementById('med-net').innerText = data.medNet;
+            
+            charts.surrogacy.data.datasets[0].data = data.medChartData;
+            charts.surrogacy.data.datasets[0].backgroundColor[1] = location === 'CA' ? '#059669' : '#ea580c'; // green for savings, orange for cost
+            charts.surrogacy.update();
+
+            // Phase 3 Updates
+            document.getElementById('macro-insight').innerText = data.macroInsight;
+            document.getElementById('macro-tax').innerText = data.macroTax;
+            document.getElementById('macro-childcare').innerText = data.macroChildcare;
+            document.getElementById('macro-childcare').className = `font-bold ${location === 'CA' ? 'text-orange-600' : 'text-emerald-600'}`;
+            document.getElementById('macro-housing').innerText = data.macroHousing;
+            document.getElementById('macro-discretionary').innerHTML = `${data.macroDiscretionary} <span class="text-base font-medium">/ yr</span>`;
+            
+            charts.cashflow.data.datasets[0].data = data.cashflowData;
+            charts.cashflow.update();
+
+            // Phase 4 Updates
+            document.getElementById('home-market').innerText = data.homeMarket;
+            document.getElementById('home-price').innerText = data.homePrice;
+            document.getElementById('home-recovered').innerText = data.homeRecovered;
+            
+            const verdictContainer = document.getElementById('home-verdict-container');
+            verdictContainer.className = `border-l-4 ${data.homeVerdictBorder} pl-4 py-1 mt-4`;
+            verdictContainer.innerHTML = `
+                <p class="font-bold ${data.homeVerdictColor} text-lg">${data.homeVerdictTitle}</p>
+                <p class="text-stone-300 text-sm mt-1">${data.homeVerdictDesc}</p>
+            `;
+
+            charts.home.data.datasets[0].data = [data.homeRecoveredNum, data.homeReqNum];
+            charts.home.update();
+        }
+
+        document.getElementById('btn-ca').addEventListener('click', () => updateDashboard('CA'));
+        document.getElementById('btn-az').addEventListener('click', () => updateDashboard('AZ'));
+
+        // Initialize
+        window.onload = initCharts;
+
+    </script>
+</body>
+</html>
